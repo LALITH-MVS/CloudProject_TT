@@ -5,6 +5,8 @@ const bcrypt = require('bcrypt');
 const path = require('path');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
+const axios = require('axios');
+
 
 
 const app = express();
@@ -275,6 +277,30 @@ app.post('/submit-review', async (req, res) => {
 });
 
 
+//weather api code
+
+// ✅ Weather API without any key
+
+
+app.get('/api/weather/:city', async (req, res) => {
+  const city = req.params.city;
+
+  try {
+    const response = await axios.get(`https://wttr.in/${city}?format=j1`);
+    const data = response.data;
+
+    const weatherInfo = {
+      city: city,
+      temperature: data.current_condition[0].temp_C,
+      description: data.current_condition[0].weatherDesc[0].value
+    };
+
+    res.json(weatherInfo);
+  } catch (error) {
+    console.error('Error fetching weather data:', error);
+    res.status(500).json({ message: 'Error fetching weather data' });
+  }
+});
 
 
 
